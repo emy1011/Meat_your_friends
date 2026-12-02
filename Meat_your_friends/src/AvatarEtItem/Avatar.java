@@ -25,7 +25,7 @@ import Aymeric.FenetreDeJeuProjet;
  */
 public class Avatar {
 
-    protected BufferedImage sprite;
+    public BufferedImage sprite;
     protected double x, y;
     private boolean toucheGauche, toucheDroite, toucheHaut, toucheBas;
     private Inventaire inventaire;
@@ -60,6 +60,7 @@ public class Avatar {
 
     }
 // cherche les cases avec des hitbox 
+
     private boolean collisionCarte(Jeu jeu, double nx, double ny) {
 
         int taille = Aymeric.Map.TAILLE_TUILE;
@@ -81,21 +82,30 @@ public class Avatar {
 
         return false;
 
+    }
 
+    public String getNom() {
+        return nom;
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
     }
 
     private void essayerDeplacer(Jeu jeu, double dx, double dy) {
 
-    double nx = x + dx;
-    double ny = y + dy;
+        double nx = x + dx;
+        double ny = y + dy;
 
-    if (collisionCarte(jeu, nx, ny)) {
-        return;
+        if (collisionCarte(jeu, nx, ny)) {
+            return;
+        }
+
+        x = nx;
+        y = ny;
+        positionModifiee = true;
     }
 
-    x = nx;
-    y = ny;
-}
     public void miseAJour(Jeu jeu) {
 
         if (mort) {
@@ -138,13 +148,9 @@ public class Avatar {
         if (positionModifiee && maintenant - derniereSync >= DELAI_SYNC_MS) {
             positionModifiee = false;
             derniereSync = maintenant;
+            mettreAJourPosition();
         }
     }
-    
-    
-    
-    
-    
 
 //    public void deplacerDroite(Jeu jeu) {
 //        x += 5;
@@ -174,21 +180,21 @@ public class Avatar {
 //        }
 //    }
 //    
-  public void deplacerDroite(Jeu jeu) {
-    essayerDeplacer(jeu, 5, 0);
-}
+    public void deplacerDroite(Jeu jeu) {
+        essayerDeplacer(jeu, 5, 0);
+    }
 
-public void deplacerGauche(Jeu jeu) {
-    essayerDeplacer(jeu, -5, 0);
-}
+    public void deplacerGauche(Jeu jeu) {
+        essayerDeplacer(jeu, -5, 0);
+    }
 
-public void deplacerHaut(Jeu jeu) {
-    essayerDeplacer(jeu, 0, -5);
-}
+    public void deplacerHaut(Jeu jeu) {
+        essayerDeplacer(jeu, 0, -5);
+    }
 
-public void deplacerBas(Jeu jeu) {
-    essayerDeplacer(jeu, 0, 5);
-}
+    public void deplacerBas(Jeu jeu) {
+        essayerDeplacer(jeu, 0, 5);
+    }
 
     public void miseAJourRespawn() {
 
@@ -351,4 +357,19 @@ public void deplacerBas(Jeu jeu) {
 
     }
 
+    public void mettreAJourPosition() {
+        if (this.nom == null || this.nom.isEmpty()) {
+            return;
+        }
+        // Adaptez les noms de colonnes si votre table utilise latitude/longitude ou x/y
+        String sql = "UPDATE Joueurs SET latitude = ?, longitude = ? WHERE pseudo = ?";
+        try (PreparedStatement requete = SingletonJDBC.getInstance().getConnection().prepareStatement(sql)) {
+            requete.setDouble(1, this.x);
+            requete.setDouble(2, this.y);
+            requete.setString(3, this.nom);
+            requete.executeUpdate();
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+        }
+    }
 }

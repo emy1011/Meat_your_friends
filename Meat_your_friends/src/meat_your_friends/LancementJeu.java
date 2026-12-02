@@ -21,6 +21,8 @@ public class LancementJeu extends javax.swing.JFrame implements ActionListener {
     private Timer timer;
     private String pseudo;
     private PanneauJeu panneauJeu;
+    private final Timer timerSyncJoueurs;
+    private final java.util.List<AffichageJoueurs> autresJoueurs = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     /**
      * Creates new form NewJFrame
@@ -34,6 +36,9 @@ public class LancementJeu extends javax.swing.JFrame implements ActionListener {
 
         this.pseudo = pseudo;
         this.jeu = new Jeu();
+if (this.jeu.getAvatar() != null) {
+    this.jeu.getAvatar().setNom(this.pseudo);
+}
         this.framebuffer = new BufferedImage(jPanel1.getWidth(), jPanel1.getHeight(), BufferedImage.TYPE_INT_ARGB);
         this.contexte = framebuffer.createGraphics();
         this.panneauJeu = new PanneauJeu();
@@ -47,6 +52,9 @@ public class LancementJeu extends javax.swing.JFrame implements ActionListener {
         requestFocusInWindow();
         this.timer = new Timer(16, this);
         this.timer.start();
+        this.timerSyncJoueurs = new javax.swing.Timer(200, ev -> rafraichirAutresJoueurs());
+        this.timerSyncJoueurs.start();
+        rafraichirAutresJoueurs();
     }
 
     // Methode appelee par le timer et qui effectue la boucle de jeu
@@ -66,6 +74,8 @@ public class LancementJeu extends javax.swing.JFrame implements ActionListener {
 
         // Dessiner le jeu
         this.jeu.rendu(contexte);
+        BufferedImage spriteAvatar = (this.jeu.getAvatar() != null) ? this.jeu.getAvatar().sprite : null;
+        AffichageJoueurs.dessinerJoueurs(contexte, autresJoueurs, spriteAvatar);
 
         if (this.panneauJeu != null) {
             this.panneauJeu.repaint();
@@ -74,6 +84,9 @@ public class LancementJeu extends javax.swing.JFrame implements ActionListener {
         // Vérifier si le jeu est terminé
         if (this.jeu.estTermine()) {
             this.timer.stop();
+            if (this.timerSyncJoueurs != null) {
+                this.timerSyncJoueurs.stop();
+            }
         }
     }
 
@@ -351,5 +364,12 @@ private class PanneauJeu extends javax.swing.JPanel {
                 g.drawImage(framebuffer, 0, 0, null);
             }
         }
+    }
+
+    private void rafraichirAutresJoueurs() {
+        java.util.List<AffichageJoueurs> maj = AffichageJoueurs.recupererAutresJoueurs(this.pseudo);
+        autresJoueurs.clear();
+        autresJoueurs.addAll(maj);
+
     }
 }
