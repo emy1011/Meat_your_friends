@@ -4,7 +4,7 @@
  */
 package meat_your_friends;
 
-import AvatarEtItem.FenetreDeJeu;
+
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.sql.Connection;
@@ -75,7 +75,7 @@ import javax.swing.Timer;
             if (this.timer != null) {
                 this.timer.stop();
             }
-            FenetreDeJeu fenetreJeu = new FenetreDeJeu();
+            LancementJeu fenetreJeu = new LancementJeu(this.pseudo);
             fenetreJeu.setVisible(true);
             this.setVisible(false);
             this.dispose();

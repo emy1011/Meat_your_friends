@@ -36,16 +36,17 @@ public class LancementJeu extends javax.swing.JFrame implements ActionListener {
 
         this.pseudo = pseudo;
         this.jeu = new Jeu();
-if (this.jeu.getAvatar() != null) {
-    this.jeu.getAvatar().setNom(this.pseudo);
-}
-        this.framebuffer = new BufferedImage(jPanel1.getWidth(), jPanel1.getHeight(), BufferedImage.TYPE_INT_ARGB);
-        this.contexte = framebuffer.createGraphics();
+        if (this.jeu.getAvatar() != null) {
+            this.jeu.getAvatar().setNom(this.pseudo);
+        }
+
         this.panneauJeu = new PanneauJeu();
         jPanel1.setLayout(new java.awt.BorderLayout());
         jPanel1.removeAll();
         jPanel1.add(this.panneauJeu, java.awt.BorderLayout.CENTER);
         jPanel1.revalidate();
+        pack();
+        initialiserFramebuffer();
         jPanel1.repaint();
         jTextField1.setFocusable(false);
         setFocusable(true);
@@ -60,7 +61,7 @@ if (this.jeu.getAvatar() != null) {
     // Methode appelee par le timer et qui effectue la boucle de jeu
     @Override
     public void actionPerformed(ActionEvent e) {
-
+        initialiserFramebuffer();
         // Mise à jour du jeu
         this.jeu.miseAJour();
 
@@ -123,11 +124,11 @@ if (this.jeu.getAvatar() != null) {
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1007, Short.MAX_VALUE)
+            .addGap(0, 1014, Short.MAX_VALUE)
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 645, Short.MAX_VALUE)
+            .addGap(0, 630, Short.MAX_VALUE)
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -135,20 +136,20 @@ if (this.jeu.getAvatar() != null) {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(69, 69, 69)
-                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(676, Short.MAX_VALUE))
+                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(668, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(0, 0, Short.MAX_VALUE))
+            .addGroup(layout.createSequentialGroup()
+                .addGap(19, 19, 19)
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 194, Short.MAX_VALUE))
+                .addContainerGap(218, Short.MAX_VALUE))
         );
 
         pack();
@@ -371,5 +372,21 @@ private class PanneauJeu extends javax.swing.JPanel {
         autresJoueurs.clear();
         autresJoueurs.addAll(maj);
 
+    }
+
+    private void initialiserFramebuffer() {
+        int w = panneauJeu.getWidth();
+        int h = panneauJeu.getHeight();
+        if (w <= 0 || h <= 0) {
+            w = jPanel1.getPreferredSize().width > 0 ? jPanel1.getPreferredSize().width : 1007;
+            h = jPanel1.getPreferredSize().height > 0 ? jPanel1.getPreferredSize().height : 645;
+        }
+        if (framebuffer == null || framebuffer.getWidth() != w || framebuffer.getHeight() != h) {
+            if (contexte != null) {
+                contexte.dispose();
+            }
+            framebuffer = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+            contexte = framebuffer.createGraphics();
+        }
     }
 }

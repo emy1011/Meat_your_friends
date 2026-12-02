@@ -285,27 +285,27 @@ public class Avatar {
         return mort;
     }
 
-    private void deplacer(String pseudo, double dLat, double dLon) {
-        try {
-            Connection connexion = SingletonJDBC.getInstance().getConnection();
-            PreparedStatement requete = connexion.prepareStatement(
-                    "UPDATE Joueurs SET "
-                    + "latitude = LEAST(?, GREATEST(?, latitude + ?)), "
-                    + "longitude = LEAST(?, GREATEST(?, longitude + ?)) "
-                    + "WHERE pseudo = ?");
-            requete.setDouble(1, map.LATITUDE_MAX);
-            requete.setDouble(2, 0);
-            requete.setDouble(3, dLat);
-            requete.setDouble(4, map.LONGITUDE_MAX);
-            requete.setDouble(5, 0);
-            requete.setDouble(6, dLon);
-            requete.setString(7, pseudo);
-            requete.executeUpdate();
-            requete.close();
-        } catch (SQLException ex) {
-            ex.printStackTrace();
-        }
-    }
+//    private void deplacer(String pseudo, double dLat, double dLon) {
+//        try {
+//            Connection connexion = SingletonJDBC.getInstance().getConnection();
+//            PreparedStatement requete = connexion.prepareStatement(
+//                    "UPDATE Joueurs SET "
+//                    + "latitude = LEAST(?, GREATEST(?, latitude + ?)), "
+//                    + "longitude = LEAST(?, GREATEST(?, longitude + ?)) "
+//                    + "WHERE pseudo = ?");
+//            requete.setDouble(1, map.LATITUDE_MAX);
+//            requete.setDouble(2, 0);
+//            requete.setDouble(3, dLat);
+//            requete.setDouble(4, map.LONGITUDE_MAX);
+//            requete.setDouble(5, 0);
+//            requete.setDouble(6, dLon);
+//            requete.setString(7, pseudo);
+//            requete.executeUpdate();
+//            requete.close();
+//        } catch (SQLException ex) {
+//            ex.printStackTrace();
+//        }
+//    }
 
     public static void CreationJoueur(String pseudo) {
         try {
@@ -347,15 +347,8 @@ public class Avatar {
         }
     }
 
-    public void closeTable() {
-        try {
-            this.connexion.close();
 
-        } catch (SQLException ex) {
-            ex.printStackTrace();
-        }
-
-    }
+    
 
     public void mettreAJourPosition() {
         if (this.nom == null || this.nom.isEmpty()) {
